@@ -1,32 +1,25 @@
-# Arquivo: pages/1_AFD.py
 import streamlit as st
 import os
 from automata.fa.dfa import DFA
 import graphviz
 
-# --- CONFIGURAÇÃO DO PATH DO GRAPHVIZ ---
 caminhos = [r'C:\Program Files\Graphviz-14.0.4-win32\bin', r'C:\Program Files (x86)\Graphviz-14.0.4-win32\bin']
 for c in caminhos:
     if os.path.exists(c): os.environ["PATH"] += os.pathsep + c
 
-# --- FUNÇÃO MÁGICA DE DESENHO (SOLUÇÃO DO ERRO) ---
 def desenhar_automato(automato, label=""):
-    # Cria um gráfico novo usando a biblioteca simples
     dot = graphviz.Digraph(comment=label)
     dot.attr(rankdir='LR')
 
-    # 1. Estados
     for estado in automato.states:
         if estado in automato.final_states:
             dot.node(estado, shape='doublecircle')
         else:
             dot.node(estado, shape='circle')
 
-    # 2. Estado Inicial
     dot.node('start', shape='none', label='')
     dot.edge('start', automato.initial_state)
 
-    # 3. Transições
     for origem, transicoes in automato.transitions.items():
         for simbolo, destino in transicoes.items():
             # No AFD o destino é um estado único (string)
@@ -54,7 +47,6 @@ try:
             origem, simb, dest = linha.split(',')
             transicoes[origem.strip()][simb.strip()] = dest.strip()
 
-    # Cria o AFD
     dfa = DFA(
         states=set(estados),
         input_symbols=set(alfabeto),
@@ -65,10 +57,8 @@ try:
 
     st.subheader("Diagrama do Autômato")
     
-    # --- AQUI MUDOU: Usamos nossa função em vez de .show_diagram() ---
     grafico = desenhar_automato(dfa, "Meu AFD")
     st.graphviz_chart(grafico)
-    # ----------------------------------------------------------------
 
     st.divider()
     st.subheader("Simulador")

@@ -3,7 +3,6 @@ import streamlit as st
 import os
 from automata.tm.dtm import DTM
 
-# Configuração do Path
 caminhos = [r'C:\Program Files\Graphviz-14.0.4-win32\bin', r'C:\Program Files (x86)\Graphviz-14.0.4-win32\bin']
 for c in caminhos:
     if os.path.exists(c): os.environ["PATH"] += os.pathsep + c
@@ -46,13 +45,12 @@ try:
 
     st.success("MT Criada com Sucesso!")
     
-    # Simulação Visual
+    # simulação
     st.subheader("Simulação de Fita")
     fita_input = st.text_input("Entrada da Fita:", "001")
     
     if st.button("Executar MT"):
         try:
-            # Mostra o passo a passo (Limitado para não travar em loop infinito)
             gen = dtm.read_input_stepwise(fita_input)
             
             historico = []
@@ -62,7 +60,7 @@ try:
                     st.warning("Simulação interrompida (mais de 100 passos). Possível Loop.")
                     break
             
-            # Mostra o resultado final
+            # mostra o resultado final
             ultima_config = historico[-1]
             fita_str = "".join(ultima_config.tape)
             head = ultima_config.state

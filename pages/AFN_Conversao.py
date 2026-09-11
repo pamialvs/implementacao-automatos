@@ -1,23 +1,19 @@
-# Arquivo: pages/2_AFN_Conversao.py
 import streamlit as st
 import os
 from automata.fa.nfa import NFA
 from automata.fa.dfa import DFA
 import graphviz
 
-# Configuração Path
 caminhos = [r'C:\Program Files\Graphviz-14.0.4-win32\bin', r'C:\Program Files (x86)\Graphviz-14.0.4-win32\bin']
 for c in caminhos:
     if os.path.exists(c): os.environ["PATH"] += os.pathsep + c
 
-# --- FUNÇÃO DE DESENHO PARA AFN/AFD ---
 def desenhar_qualquer_automato(automato):
     dot = graphviz.Digraph()
     dot.attr(rankdir='LR')
 
     for estado in automato.states:
         shape = 'doublecircle' if estado in automato.final_states else 'circle'
-        # Convertemos o nome do estado para string (importante na conversão AFD)
         nome_estado = str(estado)
         dot.node(nome_estado, shape=shape)
 
@@ -28,15 +24,14 @@ def desenhar_qualquer_automato(automato):
         for simbolo, destino in transicoes.items():
             label = 'ε' if simbolo == '' else simbolo
             
-            # Se for AFN, destino é um conjunto {q1, q2}
+            # se for AFN, destino é um conjunto {q1, q2}
             if isinstance(destino, set):
                 for d in destino:
                     dot.edge(str(origem), str(d), label=label)
-            # Se for AFD, destino é um item só
+            # se for AFD, destino é um item só
             else:
                 dot.edge(str(origem), str(destino), label=label)
     return dot
-# --------------------------------------
 
 st.header("2. AFN e Conversão para AFD")
 
@@ -71,7 +66,6 @@ try:
     col1, col2 = st.columns(2)
     with col1:
         st.subheader("AFN Original")
-        # Usando nossa função
         st.graphviz_chart(desenhar_qualquer_automato(nfa))
 
     # Conversão
@@ -79,7 +73,6 @@ try:
     
     with col2:
         st.subheader("AFD Convertido")
-        # Usando nossa função
         st.graphviz_chart(desenhar_qualquer_automato(dfa_convertido))
 
     st.divider()
